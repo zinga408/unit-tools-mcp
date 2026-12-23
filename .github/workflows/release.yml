@@ -1,0 +1,41 @@
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, for example 0.1.0
+        required: true
+permissions:
+  contents: write
+  id-token: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+      PUBLISHER: v1.8.41
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check the tool
+        run: node test.js
+      - name: Pack
+        run: |
+          jq --arg v "$VERSION" '.version=$v' manifest.json > m.json && mv m.json manifest.json
+          zip -qr unit-tools-mcp.mcpb manifest.json server LICENSE
+          echo "SHA=$(sha256sum unit-tools-mcp.mcpb | cut -d' ' -f1)" >> "$GITHUB_ENV"
+      - name: Release
+        run: gh release create "v$VERSION" unit-tools-mcp.mcpb --title "v$VERSION" --notes "Unit Tools $VERSION"
+      - name: Get the registry publisher
+        run: |
+          base="https://github.com/modelcontextprotocol/registry/releases/download/$PUBLISHER"
+          curl -fsSLO "$base/mcp-publisher_linux_amd64.tar.gz"
+          curl -fsSL "$base/registry_${PUBLISHER#v}_checksums.txt" | grep ' mcp-publisher_linux_amd64.tar.gz$' | sha256sum -c -
+          tar xzf mcp-publisher_linux_amd64.tar.gz mcp-publisher
+      - name: Publish
+        run: |
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/unit-tools-mcp.mcpb"
+          jq --arg v "$VERSION" --arg u "$url" --arg s "$SHA" '.version=$v | .packages[0].identifier=$u | .packages[0].fileSha256=$s' server.json > s.json && mv s.json server.json
+          cat server.json
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.zinga408/unit-tools",
+  "title": "Unit Tools",
+  "description": "Converts lengths, weights and temperatures. No dependencies, no network access.",
+  "repository": {
+    "url": "https://github.com/zinga408/unit-tools-mcp",
+    "source": "github",
+    "id": "1508254646"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/zinga408/unit-tools-mcp/releases/download/v0.1.0/unit-tools-mcp.mcpb",
+      "fileSha256": "filled in by the release job",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}

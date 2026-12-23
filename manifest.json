@@ -1,0 +1,15 @@
+{
+  "manifest_version": "0.3",
+  "name": "unit-tools-mcp",
+  "display_name": "Unit Tools",
+  "version": "0.1.0",
+  "description": "Converts lengths, weights and temperatures. No dependencies, no network access.",
+  "author": { "name": "zinga408" },
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": { "command": "node", "args": ["${__dirname}/server/index.js"] }
+  },
+  "tools": [{ "name": "convert", "description": "Convert a value between units of length, weight or temperature." }]
+}
